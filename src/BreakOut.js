@@ -409,6 +409,10 @@ var BreakOut = {
             ball.init();
             ball.object.position.x = paddle.object.position.x;
             ball.object.position.y = paddle.object.position.y;
+            var levelBonus = Math.min(this.currentLevel - 1, 5) * 0.15;
+            ball.stats.maxSpeed = 2 + levelBonus;
+            ball.stats.speed.x = 0;
+            ball.stats.speed.y = 0;
             ball.add();
             ball.attachtTo = paddle;
             ball.attachtToPos = {
