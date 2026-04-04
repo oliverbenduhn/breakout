@@ -307,6 +307,7 @@ BreakOut.Ball.prototype.update = function (time) {
         if (pos.y > (settings.height - radius)) {
             this.remove();
             if (BreakOut.settings.singlePlayer == true) {
+                try { if (typeof sounds['explosion'] != 'undefined') sounds['explosion'].play(); } catch(e) {}
                 BreakOut.loseLife();
             }
         }

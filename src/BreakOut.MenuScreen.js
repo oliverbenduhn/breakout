@@ -235,9 +235,11 @@ BreakOut.MenuScreen.prototype.onKeyDown = function(e) {
         if (e.key === 'ArrowUp') {
             this.menuIndex = (this.menuIndex - 1 + this.menuTexts.length) % this.menuTexts.length;
             this.updateMenuSelection();
+            try { if (typeof sounds['pickup'] != 'undefined') sounds['pickup'].play(); } catch(e) {}
         } else if (e.key === 'ArrowDown') {
             this.menuIndex = (this.menuIndex + 1) % this.menuTexts.length;
             this.updateMenuSelection();
+            try { if (typeof sounds['pickup'] != 'undefined') sounds['pickup'].play(); } catch(e) {}
         } else if (e.key === 'Enter') {
             this.selectMenuItem();
         } else if (e.key === 'ArrowLeft') {
