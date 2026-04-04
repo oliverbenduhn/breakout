@@ -134,6 +134,21 @@ var BreakOut = {
     },
     totalBricks: 0, // if zero on destroy next level.
     scores: [],
+    bonusHints: [],
+    showBonusHint: function(text, color, pos) {
+        for (var i = 0; i < this.bonusHints.length; i++) {
+            if (this.bonusHints[i].object.visible == false) {
+                this.bonusHints[i].object.position.x = pos.x;
+                this.bonusHints[i].object.position.y = pos.y;
+                this.bonusHints[i].object.visible = true;
+                this.bonusHints[i].object.text = text;
+                this.bonusHints[i].fill = this.bonusHints[i].object._style.fill = color;
+                this.bonusHints[i].timer = 0;
+                this.bonusHints[i].object.alpha = 1;
+                break;
+            }
+        }
+    },
     addScore: function (team, score, pos) {
         if (score == 0) {
             return;
@@ -338,6 +353,14 @@ var BreakOut = {
             score.object.visible = false;
             score.add();
             this.scores.push(score);
+        }
+
+        for (var i = 0; i < 5; i++) {
+            var hint = new BreakOut.BonusHint();
+            hint.init();
+            hint.object.visible = false;
+            hint.add();
+            this.bonusHints.push(hint);
         }
 
         /*

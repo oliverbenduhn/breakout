@@ -34,6 +34,7 @@ var srcFiles = [
     'src/BreakOut.BonusSticky.js',
     'src/BreakOut.BonusFire.js',
     'src/BreakOut.BonusShoot.js',
+    'src/BreakOut.BonusHint.js',
     'src/BreakOut.Text.js',
     'src/BreakOut.TextBonus.js',
     'src/BreakOut.TextScore.js',

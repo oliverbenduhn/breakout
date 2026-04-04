@@ -131,6 +131,29 @@ BreakOut.Bonus.prototype.collision = function (target) {
         }
         if (this.effect != '') {
             target.applyEffect(this.effect, true);
+            var labels = {
+                freeze: 'FREEZE!',
+                sticky: 'STICKY!',
+                fire: 'FIREBALL!',
+                shoot: 'SHOOT!'
+            };
+            var colors = {
+                freeze: '#4488ff',
+                sticky: '#44ff44',
+                fire: '#ff4444',
+                shoot: '#ffdd44'
+            };
+            if (labels[this.effect]) {
+                BreakOut.showBonusHint(labels[this.effect], colors[this.effect], {
+                    x: this.object.position.x,
+                    y: this.object.position.y - 20
+                });
+            }
+        } else if (this.score > 0) {
+            BreakOut.showBonusHint('+' + this.score, '#ffdd00', {
+                x: this.object.position.x,
+                y: this.object.position.y - 20
+            });
         }
         BreakOut.addPickupEffect(
             {
