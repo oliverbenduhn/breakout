@@ -143,11 +143,12 @@ BreakOut.Paddle.prototype.update = function (time) {
         this.removeEffect(removeEffects);
     }
     this.object.position.x += speedX;
-    if (this.object.position.x < 0) {
-        this.object.position.x = 0;
+    var halfW = this.object.width / 2;
+    if (this.object.position.x < halfW) {
+        this.object.position.x = halfW;
     }
-    if (this.object.position.x > BreakOut.settings.width) {
-        this.object.position.x = BreakOut.settings.width;
+    if (this.object.position.x > BreakOut.settings.width - halfW) {
+        this.object.position.x = BreakOut.settings.width - halfW;
     }
     return true;
 };

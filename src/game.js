@@ -194,6 +194,12 @@ function init() {
                 document.exitFullscreen().catch(function() {});
             }
         }
+        if ((e.key === ' ' || e.key === 'Spacebar') && gameStarted && !gamePaused && !menuScreen.visible) {
+            e.preventDefault();
+            if (tmpPlayer != '') {
+                tmpPlayer.shoot();
+            }
+        }
     });
     requestAnimationFrame(update);
 }
