@@ -36,6 +36,12 @@ BreakOut.BrickFourStones = function (settings) {
         'brick-4-002.png'
     ];
     this.score = 25;
+    this.bonuses = [
+        'bonus-coin',
+        'bonus-sticky',
+        'bonus-shoot'
+    ];
+    this.dropChance = 100;
 };
 
 BreakOut.BrickFourStones.prototype = Object.create(BreakOut.Brick.prototype);

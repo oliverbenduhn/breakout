@@ -34,6 +34,12 @@ BreakOut.BrickSand = function (settings) {
     this.textures = [
         'brick-sand.png'
     ];
+    this.bonuses = [
+        'bonus-coin',
+        'bonus-fire',
+        'bonus-sticky'
+    ];
+    this.dropChance = 100;
 
 };
 
