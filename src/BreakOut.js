@@ -209,7 +209,7 @@ var BreakOut = {
                 this.explosions[i].object.position.x = pos.x;
                 this.explosions[i].object.position.y = pos.y;
                 this.explosions[i].object.visible = true;
-                sounds['explosion'].play();
+                try { sounds['explosion'].play(); } catch(e) {}
                 break;
             }
         }

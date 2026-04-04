@@ -36,6 +36,10 @@ BreakOut.BrickFire = function (settings) {
     this.textures = [
         'brick-fire.png'
     ];
+    this.bonuses = [
+        'bonus-fire'
+    ];
+    this.dropChance = 100;
 };
 
 BreakOut.BrickFire.prototype = Object.create(BreakOut.Brick.prototype);
