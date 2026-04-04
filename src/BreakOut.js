@@ -42,6 +42,7 @@ var BreakOut = {
      },
      lives: 3,
      firstLevelLoaded: false,
+     levelAnnounceTimer: 0,
     players: [],
     timer: 0,
     objects: [],
@@ -87,6 +88,17 @@ var BreakOut = {
                 if (displayLevel <= 0) displayLevel = 1;
                 if (displayLevel > this.levels.length) displayLevel = this.levels.length;
                 this.levelText.text = 'Level: ' + displayLevel;
+            }
+            if (this.levelAnnounceText) {
+                if (this.levelAnnounceTimer > 0) {
+                    this.levelAnnounceTimer--;
+                    if (this.levelAnnounceTimer < 30) {
+                        this.levelAnnounceText.alpha = this.levelAnnounceTimer / 30;
+                    }
+                    if (this.levelAnnounceTimer <= 0) {
+                        this.levelAnnounceText.visible = false;
+                    }
+                }
             }
             if (this.launchHintText && this.players.length > 0) {
                 var paddle = this.players[0].element;
@@ -377,6 +389,19 @@ var BreakOut = {
              this.launchHintText.anchor.y = 0.5;
              this.launchHintText.visible = false;
              stage.addChild(this.launchHintText);
+
+             this.levelAnnounceText = new PIXI.Text('Level 1', {
+                 font: 'bold 72px Arial',
+                 fill: 0xffff00,
+                 stroke: 0x000000,
+                 strokeThickness: 6
+             });
+             this.levelAnnounceText.anchor.x = 0.5;
+             this.levelAnnounceText.anchor.y = 0.5;
+             this.levelAnnounceText.position.x = this.settings.width / 2;
+             this.levelAnnounceText.position.y = this.settings.height / 2;
+             this.levelAnnounceText.visible = false;
+             stage.addChild(this.levelAnnounceText);
          }
 
         if (this.settings.singlePlayer == false) {
@@ -432,6 +457,15 @@ var BreakOut = {
 
             if (BreakOut.firstLevelLoaded == true) {
                 sounds['next-level'].play();
+                if (BreakOut.levelAnnounceText) {
+                    var displayLevel = BreakOut.currentLevel;
+                    if (displayLevel <= 0) displayLevel = 1;
+                    if (displayLevel > BreakOut.levels.length) displayLevel = BreakOut.levels.length;
+                    BreakOut.levelAnnounceText.text = 'Level ' + displayLevel;
+                    BreakOut.levelAnnounceText.visible = true;
+                    BreakOut.levelAnnounceText.alpha = 1;
+                    BreakOut.levelAnnounceTimer = 120;
+                }
             }
             BreakOut.firstLevelLoaded = true;
 
@@ -498,6 +532,8 @@ var BreakOut = {
                             case 'brick-sand':
                                 brick = new BreakOut.BrickSand();
                                 break;
+                            case 'brick-stone-001':
+                            case 'brick-stone-002':
                             case 'brick-stone-003':
                                 brick = new BreakOut.BrickStone();
                                 break;
@@ -505,7 +541,6 @@ var BreakOut = {
                                 brick = new BreakOut.BrickFourStones();
                                 break;
                             default:
-                                console.log(tiles[tileIndex].key);
                                 brick = new BreakOut.Brick();
                         }
                         brick.init();
