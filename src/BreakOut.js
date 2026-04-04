@@ -88,6 +88,22 @@ var BreakOut = {
                 if (displayLevel > this.levels.length) displayLevel = this.levels.length;
                 this.levelText.text = 'Level: ' + displayLevel;
             }
+            if (this.launchHintText && this.players.length > 0) {
+                var paddle = this.players[0].element;
+                var hasAttachedBall = paddle.attachedBalls && paddle.attachedBalls.length > 0;
+                if (hasAttachedBall) {
+                    this.launchHintText.visible = true;
+                    this.launchHintText.position.x = paddle.object.position.x;
+                    this.launchHintText.position.y = paddle.object.position.y - 50;
+                    if (BreakOut.timer % 40 < 20) {
+                        this.launchHintText.alpha = 1;
+                    } else {
+                        this.launchHintText.alpha = 0.4;
+                    }
+                } else {
+                    this.launchHintText.visible = false;
+                }
+            }
         }
         this.timer++;
         for (var i = 0; i < this.objects.length; i++) {
@@ -350,6 +366,17 @@ var BreakOut = {
              this.levelText.position.x = this.settings.width - 20;
              this.levelText.position.y = this.settings.height - 30;
              stage.addChild(this.levelText);
+
+             this.launchHintText = new PIXI.Text('Click to launch', {
+                 font: 'bold 28px Arial',
+                 fill: 0xffff00,
+                 stroke: 0x000000,
+                 strokeThickness: 4
+             });
+             this.launchHintText.anchor.x = 0.5;
+             this.launchHintText.anchor.y = 0.5;
+             this.launchHintText.visible = false;
+             stage.addChild(this.launchHintText);
          }
 
         if (this.settings.singlePlayer == false) {
