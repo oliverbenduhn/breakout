@@ -143,6 +143,7 @@ var BreakOut = {
     },
     totalBricks: 0, // if zero on destroy next level.
     scores: [],
+    ballTrails: [],
     bonusHints: [],
     showBonusHint: function(text, color, pos) {
         for (var i = 0; i < this.bonusHints.length; i++) {
@@ -342,6 +343,14 @@ var BreakOut = {
             BreakOut.bullets.push(bullet);
         }
 
+        for (var i = 0; i < 30; i++) {
+            var trail = new BreakOut.BallTrail();
+            trail.init();
+            trail.object.visible = false;
+            trail.add();
+            BreakOut.ballTrails.push(trail);
+        }
+
         for (var i = 0; i < 5; i++) {
             var pickup = new BreakOut.EffectPickup();
             pickup.init();
@@ -511,7 +520,7 @@ var BreakOut = {
             jsonData = JSON.parse(jsonData);
 
             if (BreakOut.firstLevelLoaded == true) {
-                sounds['next-level'].play();
+                try { sounds['next-level'].play(); } catch(e) {}
                 if (BreakOut.levelAnnounceText) {
                     var displayLevel = BreakOut.currentLevel;
                     if (displayLevel <= 0) displayLevel = 1;

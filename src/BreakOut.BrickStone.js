@@ -37,6 +37,13 @@ BreakOut.BrickStone = function (settings) {
         'brick-stone-003.png'
     ];
     this.score = 50;
+    this.bonuses = [
+        'bonus-coin',
+        'bonus-sticky',
+        'bonus-fire',
+        'bonus-shoot'
+    ];
+    this.dropChance = 100;
 };
 
 BreakOut.BrickStone.prototype = Object.create(BreakOut.Brick.prototype);

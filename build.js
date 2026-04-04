@@ -11,6 +11,7 @@ var srcFiles = [
     'src/BreakOut.js',
     'src/BreakOut.Element.js',
     'src/BreakOut.Ball.js',
+    'src/BreakOut.BallTrail.js',
     'src/BreakOut.Paddle.js',
     'src/BreakOut.Brick.js',
     'src/BreakOut.BrickDeco.js',

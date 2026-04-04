@@ -294,6 +294,17 @@ BreakOut.Ball.prototype.update = function (time) {
 
     if (this.hasFire == true && BreakOut.timer % 15 == 0) {
         BreakOut.addSparkleEffect({x: pos.x, y: pos.y}, 0xff0000);
+        for (var t = 0; t < BreakOut.ballTrails.length; t++) {
+            if (!BreakOut.ballTrails[t].object.visible) {
+                BreakOut.ballTrails[t].object.position.x = pos.x;
+                BreakOut.ballTrails[t].object.position.y = pos.y;
+                BreakOut.ballTrails[t].object.visible = true;
+                BreakOut.ballTrails[t].timer = 0;
+                BreakOut.ballTrails[t].size = 6;
+                BreakOut.ballTrails[t].object.alpha = 0.6;
+                break;
+            }
+        }
     }
 
     if (this.attachtTo != '') {
