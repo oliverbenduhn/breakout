@@ -34,7 +34,8 @@ var renderer, stage, players = [], tmpPlayer = '', mousePos = {
     menuScreen = new BreakOut.MenuScreen(),
     gameStarted = false,
     gamePaused = false,
-    pauseText = null;
+    pauseText = null,
+    targetPaddleX = 0;
 
 soundFiles.push(
     {
@@ -119,6 +120,7 @@ function init() {
     if (BreakOut.settings.singlePlayer == true) {
         var player = BreakOut.addPlayer('player-1');
         tmpPlayer = player.element;
+        targetPaddleX = tmpPlayer.object.position.x;
     }
 
     document.body.addEventListener('mousemove', function (e) {
@@ -129,7 +131,7 @@ function init() {
             return;
         }
         if (menuScreen.visible) return;
-        tmpPlayer.object.position.x = e.clientX;
+        targetPaddleX = e.clientX;
         mousePos.x = e.clientX;
         mousePos.y = e.clientY;
     });
@@ -183,6 +185,13 @@ function init() {
                 if (pauseText) {
                     pauseText.visible = false;
                 }
+            }
+        }
+        if (e.key === 'f' || e.key === 'F') {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(function() {});
+            } else {
+                document.exitFullscreen().catch(function() {});
             }
         }
     });
@@ -293,6 +302,10 @@ function update(time) {
     requestAnimationFrame(update);
     if (gameStarted && !gamePaused) {
         BreakOut.update(time);
+        if (tmpPlayer && tmpPlayer.object) {
+            var diff = targetPaddleX - tmpPlayer.object.position.x;
+            tmpPlayer.object.position.x += diff * 0.25;
+        }
     }
     renderer.render(stage);
 }

@@ -52,6 +52,16 @@ BreakOut.MenuScreen.prototype.init = function() {
     }
     this.updateMenuSelection();
     
+    this.volumeText = new PIXI.Text('Volume: 50%', {
+        font: '20px Arial',
+        fill: 0x888888,
+        align: 'center'
+    });
+    this.volumeText.anchor.x = 0.5;
+    this.volumeText.anchor.y = 0.5;
+    this.volumeText.y = 120;
+    this.container.addChild(this.volumeText);
+    
     this.instructionText = new PIXI.Text('Click or use UP/DOWN + ENTER', {
         font: '22px Arial',
         fill: 0x888888,
@@ -161,6 +171,21 @@ BreakOut.MenuScreen.prototype.init = function() {
     document.addEventListener('click', this.onClick.bind(this));
 };
 
+BreakOut.MenuScreen.prototype.adjustVolume = function(delta) {
+    if (typeof sounds['background'] == 'undefined') return;
+    var currentVol = sounds['background'].volume();
+    var newVol = Math.max(0, Math.min(1, currentVol + delta));
+    try {
+        sounds['background'].volume(newVol);
+    } catch(e) {}
+    for (var key in sounds) {
+        if (key !== 'background' && sounds[key] && typeof sounds[key].volume === 'function') {
+            try { sounds[key].volume(newVol); } catch(e) {}
+        }
+    }
+    this.volumeText.text = 'Volume: ' + Math.round(newVol * 100) + '%';
+};
+
 BreakOut.MenuScreen.prototype.updateMenuSelection = function() {
     for (var i = 0; i < this.menuTexts.length; i++) {
         if (i === this.menuIndex) {
@@ -215,6 +240,10 @@ BreakOut.MenuScreen.prototype.onKeyDown = function(e) {
             this.updateMenuSelection();
         } else if (e.key === 'Enter') {
             this.selectMenuItem();
+        } else if (e.key === 'ArrowLeft') {
+            this.adjustVolume(-0.1);
+        } else if (e.key === 'ArrowRight') {
+            this.adjustVolume(0.1);
         }
     } else if (this.state === 'input') {
         if (e.key === 'Backspace') {
@@ -266,6 +295,13 @@ BreakOut.MenuScreen.prototype.showStartScreen = function() {
     this.updateMenuSelection();
     this.instructionText.visible = true;
     this.instructionText.text = 'Click or use UP/DOWN + ENTER';
+    this.volumeText.visible = true;
+    try {
+        var vol = typeof sounds['background'] != 'undefined' ? sounds['background'].volume() : 0.5;
+        this.volumeText.text = 'Volume: ' + Math.round(vol * 100) + '%';
+    } catch(e) {
+        this.volumeText.text = 'Volume: 50%';
+    }
     
     this.scoreText.visible = false;
     this.nameLabel.visible = false;
@@ -295,6 +331,7 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
     this.nameLabel.visible = false;
     this.nameText.visible = false;
     this.instructionInputText.visible = false;
+    this.volumeText.visible = false;
     
     this.highscoreTitle.visible = true;
     this.backText.visible = true;
@@ -348,6 +385,7 @@ BreakOut.MenuScreen.prototype.showGameOver = function(score) {
         this.menuTexts[i].visible = false;
     }
     this.instructionText.visible = false;
+    this.volumeText.visible = false;
     
     this.scoreText.text = 'Score: ' + score;
     this.scoreText.visible = true;
@@ -381,6 +419,7 @@ BreakOut.MenuScreen.prototype.showHighScoresAfterGame = function(highScores) {
     this.nameLabel.visible = false;
     this.nameText.visible = false;
     this.instructionInputText.visible = false;
+    this.volumeText.visible = false;
     this.continueText.visible = true;
     
     for (var i = 0; i < 10; i++) {
