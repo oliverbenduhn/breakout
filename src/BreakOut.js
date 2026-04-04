@@ -119,6 +119,17 @@ var BreakOut = {
                     this.comboText.visible = false;
                 }
             }
+            if (this.comboFlash && this.comboFlashAlpha > 0) {
+                this.comboFlashAlpha -= 0.02;
+                this.comboFlash.clear();
+                this.comboFlash.beginFill(0xffaa00, Math.max(0, this.comboFlashAlpha));
+                this.comboFlash.drawRect(0, 0, this.settings.width, this.settings.height);
+                this.comboFlash.endFill();
+                if (this.comboFlashAlpha <= 0) {
+                    this.comboFlash.visible = false;
+                    this.comboFlashAlpha = 0;
+                }
+            }
             if (this.launchHintText && this.players.length > 0) {
                 var paddle = this.players[0].element;
                 var hasAttachedBall = paddle.attachedBalls && paddle.attachedBalls.length > 0;
@@ -466,6 +477,14 @@ var BreakOut = {
              this.comboText.position.y = 40;
              this.comboText.visible = false;
              stage.addChild(this.comboText);
+
+             this.comboFlash = new PIXI.Graphics();
+             this.comboFlash.beginFill(0xffffff, 0);
+             this.comboFlash.drawRect(0, 0, this.settings.width, this.settings.height);
+             this.comboFlash.endFill();
+             this.comboFlash.visible = false;
+             stage.addChild(this.comboFlash);
+             this.comboFlashAlpha = 0;
          }
 
         if (this.settings.singlePlayer == false) {
@@ -603,6 +622,10 @@ var BreakOut = {
                                 break;
                             case 'brick-4-001':
                                 brick = new BreakOut.BrickFourStones();
+                                break;
+                            case 'brickdeco001':
+                            case 'brickdeco002':
+                                brick = new BreakOut.BrickDeco();
                                 break;
                             default:
                                 brick = new BreakOut.Brick();

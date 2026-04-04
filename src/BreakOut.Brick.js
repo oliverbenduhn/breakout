@@ -96,6 +96,10 @@ BreakOut.Brick.prototype.damage = function (team, damage) {
         BreakOut.comboTimer = 60;
         if (BreakOut.combo > BreakOut.comboMax) {
             BreakOut.comboMax = BreakOut.combo;
+            if (BreakOut.combo >= 5 && BreakOut.comboFlash) {
+                BreakOut.comboFlashAlpha = 0.3;
+                BreakOut.comboFlash.visible = true;
+            }
         }
         BreakOut.bricksDestroyed++;
         var comboBonus = BreakOut.combo > 1 ? BreakOut.combo * 5 : 0;
