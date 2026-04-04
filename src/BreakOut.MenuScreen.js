@@ -304,7 +304,8 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
     getHighScores(function(scores) {
         for (var i = 0; i < 10; i++) {
             if (i < scores.length) {
-                self.highscoreTexts[i].setText((i + 1) + '. ' + scores[i].name + ': ' + scores[i].score);
+                var dateStr = scores[i].date ? ' (' + scores[i].date + ')' : '';
+                self.highscoreTexts[i].setText((i + 1) + '. ' + scores[i].name + ': ' + scores[i].score + dateStr);
                 self.highscoreTexts[i].visible = true;
             } else {
                 self.highscoreTexts[i].visible = false;
@@ -380,7 +381,8 @@ BreakOut.MenuScreen.prototype.showHighScoresAfterGame = function(highScores) {
     
     for (var i = 0; i < 10; i++) {
         if (i < highScores.length) {
-            this.highscoreTexts[i].setText((i + 1) + '. ' + highScores[i].name + ': ' + highScores[i].score);
+            var dateStr = highScores[i].date ? ' (' + highScores[i].date + ')' : '';
+            this.highscoreTexts[i].setText((i + 1) + '. ' + highScores[i].name + ': ' + highScores[i].score + dateStr);
             this.highscoreTexts[i].visible = true;
         } else {
             this.highscoreTexts[i].visible = false;

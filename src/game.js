@@ -32,7 +32,9 @@ var renderer, stage, players = [], tmpPlayer = '', mousePos = {
     }, light = {}, mouseHideTimeOut, sounds = {},
     soundFiles = [],
     menuScreen = new BreakOut.MenuScreen(),
-    gameStarted = false;
+    gameStarted = false,
+    gamePaused = false,
+    pauseText = null;
 
 soundFiles.push(
     {
@@ -153,6 +155,37 @@ function init() {
             }
         }
     });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && gameStarted && !menuScreen.visible) {
+            gamePaused = !gamePaused;
+            if (gamePaused) {
+                if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && sounds['background'].playing()) {
+                    sounds['background'].pause();
+                }
+                if (!pauseText) {
+                    pauseText = new PIXI.Text('PAUSED', {
+                        font: 'bold 80px Arial',
+                        fill: 0xffffff,
+                        stroke: 0x000000,
+                        strokeThickness: 6
+                    });
+                    pauseText.anchor.x = 0.5;
+                    pauseText.anchor.y = 0.5;
+                    pauseText.position.x = BreakOut.settings.width / 2;
+                    pauseText.position.y = BreakOut.settings.height / 2;
+                    stage.addChild(pauseText);
+                }
+                pauseText.visible = true;
+            } else {
+                if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded') {
+                    sounds['background'].play();
+                }
+                if (pauseText) {
+                    pauseText.visible = false;
+                }
+            }
+        }
+    });
     requestAnimationFrame(update);
 }
 
@@ -245,6 +278,10 @@ function addLocalHighScore(name, score) {
 
 function onGameOver() {
     gameStarted = false;
+    gamePaused = false;
+    if (pauseText) {
+        pauseText.visible = false;
+    }
     if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && sounds['background'].playing()) {
         sounds['background'].stop();
     }
@@ -254,7 +291,7 @@ function onGameOver() {
 
 function update(time) {
     requestAnimationFrame(update);
-    if (gameStarted) {
+    if (gameStarted && !gamePaused) {
         BreakOut.update(time);
     }
     renderer.render(stage);
