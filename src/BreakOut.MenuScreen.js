@@ -165,6 +165,17 @@ BreakOut.MenuScreen.prototype.init = function() {
     this.continueText.visible = false;
     this.container.addChild(this.continueText);
     
+    this.statsText = new PIXI.Text('', {
+        font: '20px Arial',
+        fill: 0xaaaaaa,
+        align: 'center'
+    });
+    this.statsText.anchor.x = 0.5;
+    this.statsText.anchor.y = 0.5;
+    this.statsText.y = 200;
+    this.statsText.visible = false;
+    this.container.addChild(this.statsText);
+    
     this.inputText = '';
     
     document.addEventListener('keydown', this.onKeyDown.bind(this));
@@ -306,6 +317,7 @@ BreakOut.MenuScreen.prototype.showStartScreen = function() {
     }
     
     this.scoreText.visible = false;
+    this.statsText.visible = false;
     this.nameLabel.visible = false;
     this.nameText.visible = false;
     this.instructionInputText.visible = false;
@@ -330,6 +342,7 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
     }
     this.instructionText.visible = false;
     this.scoreText.visible = false;
+    this.statsText.visible = false;
     this.nameLabel.visible = false;
     this.nameText.visible = false;
     this.instructionInputText.visible = false;
@@ -361,6 +374,10 @@ BreakOut.MenuScreen.prototype.startGame = function() {
     BreakOut.lives = 3;
     BreakOut.currentLevel = 0;
     BreakOut.firstLevelLoaded = false;
+    BreakOut.combo = 0;
+    BreakOut.comboTimer = 0;
+    BreakOut.comboMax = 0;
+    BreakOut.bricksDestroyed = 0;
     BreakOut.clearObjects();
     gameStarted = true;
     try {
@@ -373,8 +390,9 @@ BreakOut.MenuScreen.prototype.startGame = function() {
     BreakOut.loadLevel();
 };
 
-BreakOut.MenuScreen.prototype.showGameOver = function(score) {
+BreakOut.MenuScreen.prototype.showGameOver = function(score, stats) {
     this.score = score;
+    this.stats = stats || {};
     this.inputText = '';
     this.state = 'input';
     this.visible = true;
@@ -391,6 +409,8 @@ BreakOut.MenuScreen.prototype.showGameOver = function(score) {
     
     this.scoreText.text = 'Score: ' + score;
     this.scoreText.visible = true;
+    this.statsText.text = 'Bricks: ' + (this.stats.bricksDestroyed || 0) + ' | Max Combo: ' + (this.stats.maxCombo || 0) + 'x';
+    this.statsText.visible = true;
     this.nameLabel.visible = true;
     this.nameText.visible = true;
     this.instructionInputText.visible = true;

@@ -110,6 +110,15 @@ var BreakOut = {
                     this.combo = 0;
                 }
             }
+            if (this.comboText) {
+                if (this.combo > 1) {
+                    this.comboText.text = this.combo + 'x COMBO!';
+                    this.comboText.visible = true;
+                    this.comboText.position.x = this.settings.width / 2;
+                } else {
+                    this.comboText.visible = false;
+                }
+            }
             if (this.launchHintText && this.players.length > 0) {
                 var paddle = this.players[0].element;
                 var hasAttachedBall = paddle.attachedBalls && paddle.attachedBalls.length > 0;
@@ -435,6 +444,19 @@ var BreakOut = {
              this.levelAnnounceText.position.y = this.settings.height / 2;
              this.levelAnnounceText.visible = false;
              stage.addChild(this.levelAnnounceText);
+
+             this.comboText = new PIXI.Text('', {
+                 font: 'bold 28px Arial',
+                 fill: 0xff6600,
+                 stroke: 0x000000,
+                 strokeThickness: 4
+             });
+             this.comboText.anchor.x = 0.5;
+             this.comboText.anchor.y = 0.5;
+             this.comboText.position.x = this.settings.width / 2;
+             this.comboText.position.y = 40;
+             this.comboText.visible = false;
+             stage.addChild(this.comboText);
          }
 
         if (this.settings.singlePlayer == false) {

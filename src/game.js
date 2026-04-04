@@ -301,8 +301,12 @@ function onGameOver() {
         try { if (sounds['background'].playing()) { sounds['background'].stop(); } } catch(e) {}
     }
     var score = BreakOut.score.A;
+    var stats = {
+        bricksDestroyed: BreakOut.bricksDestroyed,
+        maxCombo: BreakOut.comboMax
+    };
     setTimeout(function() {
-        menuScreen.showGameOver(score);
+        menuScreen.showGameOver(score, stats);
     }, 800);
 }
 
