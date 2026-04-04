@@ -36,11 +36,12 @@ var BreakOut = {
         particleDensity: 1, // Multiple particles by this number
         lighting: true // Show dynamic lighting
     },
-    score: {
-        A: 0,
-        B: 0
-    },
-    firstLevelLoaded: false,
+     score: {
+         A: 0,
+         B: 0
+     },
+     lives: 3,
+     firstLevelLoaded: false,
     players: [],
     timer: 0,
     objects: [],
@@ -51,9 +52,42 @@ var BreakOut = {
         'level002.json',
         'level003.json'
     ],
+    clearObjects: function() {
+        var toRemove = [];
+        for (var i = 0; i < this.objects.length; i++) {
+            var obj = this.objects[i];
+            if (obj.name == 'brick' || obj.name == 'bonus' || obj.name == 'bullet' || obj.name == 'ball') {
+                toRemove.push(obj);
+            }
+        }
+        for (var i = 0; i < toRemove.length; i++) {
+            if (toRemove[i].object != null && toRemove[i].object.parent) {
+                toRemove[i].object.parent.removeChild(toRemove[i].object);
+            }
+            var idx = this.objects.indexOf(toRemove[i]);
+            if (idx > -1) {
+                this.objects.splice(idx, 1);
+            }
+        }
+        for (var i = 0; i < this.players.length; i++) {
+            this.players[i].element.ball = '';
+            this.players[i].element.attachedBalls = [];
+        }
+    },
     update: function(time) {
         if (this.players.length <= 0 && this.settings.singlePlayer == false) {
             return false;
+        }
+        if (this.settings.singlePlayer == true) {
+            if (this.livesText) {
+                this.livesText.text = 'Lives: ' + this.lives;
+            }
+            if (this.levelText) {
+                var displayLevel = this.currentLevel;
+                if (displayLevel <= 0) displayLevel = 1;
+                if (displayLevel > this.levels.length) displayLevel = this.levels.length;
+                this.levelText.text = 'Level: ' + displayLevel;
+            }
         }
         this.timer++;
         for (var i = 0; i < this.objects.length; i++) {
@@ -282,15 +316,41 @@ var BreakOut = {
         fire.object.position.y = this.settings.height - 102;
          */
 
-        var scoreTeamA = new BreakOut.TextScore();
-        scoreTeamA.text = 0;
-        scoreTeamA.team = 'A';
-        scoreTeamA.font = 'bold 26px Arial';
-        scoreTeamA.strokeThickness = 1;
-        scoreTeamA.init();
-        scoreTeamA.add();
-        scoreTeamA.object.position.x = this.settings.width / 2;
-        scoreTeamA.object.position.y = this.settings.height - 30;
+         var scoreTeamA = new BreakOut.TextScore();
+         scoreTeamA.text = 0;
+         scoreTeamA.team = 'A';
+         scoreTeamA.font = 'bold 26px Arial';
+         scoreTeamA.strokeThickness = 1;
+         scoreTeamA.init();
+         scoreTeamA.add();
+         scoreTeamA.object.position.x = this.settings.width / 2;
+         scoreTeamA.object.position.y = this.settings.height - 30;
+
+         if (this.settings.singlePlayer == true) {
+             this.livesText = new PIXI.Text('Lives: ' + this.lives, {
+                 font: 'bold 22px Arial',
+                 fill: 0xffffff,
+                 stroke: 0x000000,
+                 strokeThickness: 3
+             });
+             this.livesText.anchor.x = 0;
+             this.livesText.anchor.y = 0.5;
+             this.livesText.position.x = 20;
+             this.livesText.position.y = this.settings.height - 30;
+             stage.addChild(this.livesText);
+
+             this.levelText = new PIXI.Text('Level: 1', {
+                 font: 'bold 22px Arial',
+                 fill: 0xffffff,
+                 stroke: 0x000000,
+                 strokeThickness: 3
+             });
+             this.levelText.anchor.x = 1;
+             this.levelText.anchor.y = 0.5;
+             this.levelText.position.x = this.settings.width - 20;
+             this.levelText.position.y = this.settings.height - 30;
+             stage.addChild(this.levelText);
+         }
 
         if (this.settings.singlePlayer == false) {
             var scoreTeamB = new BreakOut.TextScore();
@@ -305,8 +365,8 @@ var BreakOut = {
         }
 
         if (window.localStorage) {
-            var level = window.localStorage.getItem('currentLevel');
-            if (level != '' && level >= 0) {
+            var level = parseInt(window.localStorage.getItem('currentLevel'), 10);
+            if (!isNaN(level) && level >= 0) {
                 this.currentLevel = level;
             }
         }
@@ -316,21 +376,21 @@ var BreakOut = {
         BreakOut.totalBricks = 0;
         for (var i = 0; i < this.players.length; i++) {
             var player = this.players[i];
+            var paddle = player.element;
 
-            var yPosBall = -22;
-            if (player.element.team == 'B') {
-                yPosBall = 22;
-            }
-            player.element.ball.object.position.x = player.element.object.position.x;
-            player.element.ball.object.position.y = player.element.object.position.y;
-            player.element.ball.attachtTo = player.element;
-            player.element.ball.attachtToPos = {
+            var ball = new BreakOut.Ball();
+            ball.init();
+            ball.object.position.x = paddle.object.position.x;
+            ball.object.position.y = paddle.object.position.y;
+            ball.add();
+            ball.attachtTo = paddle;
+            ball.attachtToPos = {
                 x: Math.random() * 56 - 28,
-                y: yPosBall
+                y: -22
             };
-            //player.element.ball = player.element.ball;
-            player.element.attachedBalls = [];
-            player.element.attachedBalls.push(player.element.ball);
+            paddle.ball = ball;
+            paddle.attachedBalls = [];
+            paddle.attachedBalls.push(ball);
         }
         if (typeof this.levels[this.currentLevel] == 'undefined') {
             this.currentLevel = 0;
@@ -498,6 +558,35 @@ var BreakOut = {
                 this.players.splice(i, 1);
                 return true;
             }
+        }
+    },
+    spawnBall: function() {
+        if (this.players.length <= 0) return;
+        var player = this.players[0];
+        var paddle = player.element;
+        var ball = new BreakOut.Ball();
+        ball.init();
+        ball.object.position.x = paddle.object.position.x;
+        ball.object.position.y = paddle.object.position.y;
+        ball.stats.speed.x = 0;
+        ball.stats.speed.y = 0;
+        ball.add();
+        ball.attachtTo = paddle;
+        ball.attachtToPos = {
+            x: Math.random() * 56 - 28,
+            y: -22
+        };
+        paddle.ball = ball;
+        paddle.attachedBalls.push(ball);
+    },
+    loseLife: function() {
+        this.lives--;
+        if (this.lives <= 0) {
+            if (typeof onGameOver != 'undefined') {
+                onGameOver();
+            }
+        } else {
+            this.spawnBall();
         }
     }
 };

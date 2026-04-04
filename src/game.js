@@ -40,7 +40,7 @@ soundFiles.push(
         src: 'Prop - Basic Pleasure.mp3',
         volume: .5,
         loop: true,
-        autoplay: true
+        autoplay: false
     },
     {
         key: 'coin',
@@ -141,6 +141,18 @@ function init() {
             tmpPlayer.shoot();
         }
     });
+    window.addEventListener('resize', function() {
+        var w = Math.max(document.documentElement.clientWidth, window.innerWidth || 800);
+        var h = Math.max(document.documentElement.clientHeight, window.innerHeight || 600);
+        BreakOut.settings.width = w;
+        BreakOut.settings.height = h;
+        renderer.resize(w, h);
+        if (tmpPlayer && tmpPlayer.object) {
+            if (tmpPlayer.object.position.y > h - 100) {
+                tmpPlayer.object.position.y = h - 150;
+            }
+        }
+    });
     requestAnimationFrame(update);
 }
 
@@ -148,49 +160,96 @@ function vibrate(team, duration) {
     // Stub for single player - no vibration support
 }
 
-var HIGHSCORE_API = '/highscores.php';
+var HIGHSCORE_API = 'highscores.php';
 
 function getHighScores(callback) {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', HIGHSCORE_API, true);
+    xhr.timeout = 3000;
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
-            var scores = JSON.parse(xhr.responseText);
-            callback(scores);
+            try {
+                var scores = JSON.parse(xhr.responseText);
+                callback(scores);
+            } catch(e) {
+                callback(getLocalHighScores());
+            }
         } else if (xhr.readyState === 4) {
-            callback([]);
+            callback(getLocalHighScores());
         }
     };
+    xhr.ontimeout = function() {
+        callback(getLocalHighScores());
+    };
+    xhr.onerror = function() {
+        callback(getLocalHighScores());
+    };
     xhr.send();
+}
+
+function getLocalHighScores() {
+    if (!window.localStorage) return [];
+    try {
+        var data = localStorage.getItem('breakout_highscores');
+        return data ? JSON.parse(data) : [];
+    } catch(e) {
+        return [];
+    }
+}
+
+function saveLocalHighScores(scores) {
+    if (!window.localStorage) return;
+    try {
+        localStorage.setItem('breakout_highscores', JSON.stringify(scores));
+    } catch(e) {}
 }
 
 function saveHighScore(name, score, callback) {
     var xhr = new XMLHttpRequest();
     xhr.open('POST', HIGHSCORE_API, true);
+    xhr.timeout = 3000;
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
-            var scores = JSON.parse(xhr.responseText);
-            callback(scores);
+            try {
+                var scores = JSON.parse(xhr.responseText);
+                callback(scores);
+            } catch(e) {
+                var localScores = addLocalHighScore(name, score);
+                callback(localScores);
+            }
         } else if (xhr.readyState === 4) {
-            callback([]);
+            var localScores = addLocalHighScore(name, score);
+            callback(localScores);
         }
+    };
+    xhr.ontimeout = function() {
+        var localScores = addLocalHighScore(name, score);
+        callback(localScores);
+    };
+    xhr.onerror = function() {
+        var localScores = addLocalHighScore(name, score);
+        callback(localScores);
     };
     xhr.send(JSON.stringify({name: name, score: score}));
 }
 
-function checkGameOver() {
-    var hasBalls = false;
-    for (var i = 0; i < BreakOut.objects.length; i++) {
-        if (BreakOut.objects[i].name == 'ball') {
-            hasBalls = true;
-            break;
-        }
+function addLocalHighScore(name, score) {
+    var scores = getLocalHighScores();
+    scores.push({name: name, score: score, date: new Date().toLocaleDateString('de-DE')});
+    scores.sort(function(a, b) { return b.score - a.score; });
+    scores = scores.slice(0, 10);
+    saveLocalHighScores(scores);
+    return scores;
+}
+
+function onGameOver() {
+    gameStarted = false;
+    if (typeof sounds['background'] != 'undefined' && sounds['background'].playing()) {
+        sounds['background'].stop();
     }
-    if (!hasBalls) {
-        var score = BreakOut.score.A;
-        menuScreen.showGameOver(score);
-    }
+    var score = BreakOut.score.A;
+    menuScreen.showGameOver(score);
 }
 
 function update(time) {

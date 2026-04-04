@@ -310,7 +310,7 @@ BreakOut.Ball.prototype.update = function (time) {
         if (pos.y > (settings.height - radius)) {
             this.remove();
             if (BreakOut.settings.singlePlayer == true) {
-                checkGameOver();
+                BreakOut.loseLife();
             }
         }
         else if (pos.y < radius) {

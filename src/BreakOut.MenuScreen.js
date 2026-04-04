@@ -245,12 +245,19 @@ BreakOut.MenuScreen.prototype.updateNameDisplay = function() {
     this.nameText.setText(display);
 };
 
+BreakOut.MenuScreen.prototype.bringToFront = function() {
+    if (this.container && stage.children.indexOf(this.container) > -1) {
+        stage.setChildIndex(this.container, stage.children.length - 1);
+    }
+};
+
 BreakOut.MenuScreen.prototype.showStartScreen = function() {
     this.state = 'start';
     this.score = 0;
     this.menuIndex = 0;
     this.visible = true;
     this.container.visible = true;
+    this.bringToFront();
     
     this.titleText.visible = true;
     for (var i = 0; i < this.menuTexts.length; i++) {
@@ -277,6 +284,7 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
     this.state = 'show';
     this.visible = true;
     this.container.visible = true;
+    this.bringToFront();
     
     this.titleText.visible = false;
     for (var i = 0; i < this.menuTexts.length; i++) {
@@ -308,7 +316,16 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
 BreakOut.MenuScreen.prototype.startGame = function() {
     this.visible = false;
     this.container.visible = false;
+    BreakOut.score.A = 0;
+    BreakOut.score.B = 0;
+    BreakOut.lives = 3;
+    BreakOut.currentLevel = 0;
+    BreakOut.firstLevelLoaded = false;
+    BreakOut.clearObjects();
     gameStarted = true;
+    if (typeof sounds['background'] != 'undefined' && !sounds['background'].playing()) {
+        sounds['background'].play();
+    }
     BreakOut.loadLevel();
 };
 
@@ -318,6 +335,7 @@ BreakOut.MenuScreen.prototype.showGameOver = function(score) {
     this.state = 'input';
     this.visible = true;
     this.container.visible = true;
+    this.bringToFront();
     
     this.titleText.setText('GAME OVER');
     this.titleText.visible = true;
