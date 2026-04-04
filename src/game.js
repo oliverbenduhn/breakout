@@ -245,7 +245,7 @@ function addLocalHighScore(name, score) {
 
 function onGameOver() {
     gameStarted = false;
-    if (typeof sounds['background'] != 'undefined' && sounds['background'].playing()) {
+    if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && sounds['background'].playing()) {
         sounds['background'].stop();
     }
     var score = BreakOut.score.A;

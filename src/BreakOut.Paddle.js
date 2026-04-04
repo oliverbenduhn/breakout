@@ -78,6 +78,9 @@ BreakOut.Paddle.prototype.setSpeed = function (x) {
 
 BreakOut.Paddle.prototype.shoot = function () {
 
+    if (this.attachedBalls.length === 0) {
+        return;
+    }
     for (var i = 0; i < this.attachedBalls.length; i++) {
         var ball = this.attachedBalls[i];
         ball.attachtTo = '';

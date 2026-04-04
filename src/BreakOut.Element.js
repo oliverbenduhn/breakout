@@ -114,6 +114,7 @@ BreakOut.Element.prototype = {
         if (this.name == 'brick') {
             BreakOut.totalBricks--;
             if (BreakOut.totalBricks <= 0) {
+                BreakOut.clearObjects();
                 BreakOut.loadLevel();
             }
         }
@@ -234,25 +235,23 @@ BreakOut.Element.prototype.applyEffect = function (effect, applyVisual) {
  */
 BreakOut.Element.prototype.removeEffect = function (effect) {
 
-    var effects = [];
     if (typeof effect == 'string') {
         effect = [effect];
     }
-    for (var i = 0; i < effect.length; i++) {
-        for (var i = 0; i < this.effects.length; i++) {
-            if (this.effects[i].effect == effect[i]) {
-                if (effect[i] == 'sticky') {
-                    this.shoot();
-                }
-                // Might wanna do something
-                if (this.effects[i].object != '') {
-                    this.effects[i].object.alpha = 0;
-                    this.object.removeChild(this.effects[i].object);
-                }
-                continue;
+    var toRemove = [];
+    for (var i = 0; i < this.effects.length; i++) {
+        if (effect.indexOf(this.effects[i].effect) > -1) {
+            if (this.effects[i].effect == 'sticky') {
+                this.shoot();
             }
-            effects.push(this.effects[i]);
+            if (this.effects[i].object != '' && this.effects[i].object.parent) {
+                this.effects[i].object.alpha = 0;
+                this.effects[i].object.parent.removeChild(this.effects[i].object);
+            }
+            toRemove.push(i);
         }
     }
-    this.effects = effects;
+    for (var j = toRemove.length - 1; j >= 0; j--) {
+        this.effects.splice(toRemove[j], 1);
+    }
 };

@@ -323,7 +323,7 @@ BreakOut.MenuScreen.prototype.startGame = function() {
     BreakOut.firstLevelLoaded = false;
     BreakOut.clearObjects();
     gameStarted = true;
-    if (typeof sounds['background'] != 'undefined' && !sounds['background'].playing()) {
+    if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && !sounds['background'].playing()) {
         sounds['background'].play();
     }
     BreakOut.loadLevel();

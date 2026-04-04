@@ -124,7 +124,7 @@ BreakOut.Bonus.prototype.update = function (time) {
 BreakOut.Bonus.prototype.collision = function (target) {
     if (target.name == 'paddle') {
         if (sounds[this.soundEffect] != null) {
-            sounds[this.soundEffect].play();
+            try { sounds[this.soundEffect].play(); } catch(e) {}
         }
         if (this.score > 0) {
             BreakOut.addScore(this.team, this.score, this.object.position);
@@ -140,8 +140,8 @@ BreakOut.Bonus.prototype.collision = function (target) {
             this.team,
             this.color
         );
+        this.remove();
     }
-    this.remove();
 };
 
 BreakOut.Bonus.prototype.remove = function () {
