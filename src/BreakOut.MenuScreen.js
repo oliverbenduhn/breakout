@@ -36,7 +36,7 @@ BreakOut.MenuScreen.prototype.init = function() {
     this.container.addChild(this.titleText);
     
     this.menuTexts = [];
-    var menuItems = ['START', 'HIGHSCORES'];
+    var menuItems = ['START', 'HIGHSCORES', 'CONTINUE'];
     for (var i = 0; i < menuItems.length; i++) {
         var text = new PIXI.Text(menuItems[i], {
             font: 'bold 50px Arial',
@@ -236,7 +236,43 @@ BreakOut.MenuScreen.prototype.selectMenuItem = function() {
         this.startGame();
     } else if (this.menuIndex === 1) {
         this.showHighscoresScreen();
+    } else if (this.menuIndex === 2) {
+        this.continueGame();
     }
+};
+
+BreakOut.MenuScreen.prototype.continueGame = function() {
+    if (!window.localStorage) return;
+    try {
+        var data = localStorage.getItem('breakout_save');
+        if (!data) return;
+        var save = JSON.parse(data);
+        BreakOut.score.A = save.score || 0;
+        BreakOut.lives = save.lives || 3;
+        BreakOut.currentLevel = save.level || 0;
+        BreakOut.comboMax = save.comboMax || 0;
+        BreakOut.bricksDestroyed = save.bricksDestroyed || 0;
+        BreakOut.clearObjects();
+        this.visible = false;
+        this.container.visible = false;
+        gameStarted = true;
+        try { if (typeof sounds['background'] != 'undefined' && !sounds['background'].playing()) { sounds['background'].play(); } } catch(e) {}
+        BreakOut.loadLevel();
+    } catch(e) {}
+};
+
+BreakOut.MenuScreen.prototype.saveGame = function() {
+    if (!window.localStorage) return;
+    try {
+        var save = {
+            score: BreakOut.score.A,
+            lives: BreakOut.lives,
+            level: BreakOut.currentLevel,
+            comboMax: BreakOut.comboMax,
+            bricksDestroyed: BreakOut.bricksDestroyed
+        };
+        localStorage.setItem('breakout_save', JSON.stringify(save));
+    } catch(e) {}
 };
 
 BreakOut.MenuScreen.prototype.onKeyDown = function(e) {
@@ -304,6 +340,11 @@ BreakOut.MenuScreen.prototype.showStartScreen = function() {
     this.titleText.visible = true;
     for (var i = 0; i < this.menuTexts.length; i++) {
         this.menuTexts[i].visible = true;
+    }
+    var hasSave = false;
+    try { hasSave = !!localStorage.getItem('breakout_save'); } catch(e) {}
+    if (this.menuTexts[2]) {
+        this.menuTexts[2].visible = hasSave;
     }
     this.updateMenuSelection();
     this.instructionText.visible = true;

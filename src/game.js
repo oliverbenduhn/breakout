@@ -164,6 +164,7 @@ function init() {
                 if (typeof sounds['background'] != 'undefined') {
                     try { if (sounds['background'].playing()) { sounds['background'].pause(); } } catch(e) {}
                 }
+                try { menuScreen.saveGame(); } catch(e) {}
                 if (!pauseText) {
                     pauseText = new PIXI.Text('PAUSED', {
                         font: 'bold 80px Arial',
