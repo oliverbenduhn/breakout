@@ -140,7 +140,6 @@ function init() {
         clearTimeout(mouseHideTimeOut);
         mouseHideTimeOut = setTimeout(hideCursor, 2000);
         if (menuScreen.visible) return;
-        mouseHideTimeOut = setTimeout(hideCursor, 2000);
         if (tmpPlayer != '') {
             tmpPlayer.shoot();
         }

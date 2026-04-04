@@ -104,7 +104,7 @@ BreakOut.Ball.prototype.collision = function (target) {
 
     if (target.name == 'paddle' || (target.name == 'brick' && this.hasFire == false)) {
 
-        var adjustSpeed = false;
+        adjustSpeed = false;
         var speed = this.stats.speed;
         var pos = this.object.position;
         var prevPos = this.prevPosition;
@@ -265,7 +265,7 @@ BreakOut.Ball.prototype.setToMaxSpeed = function () {
         }
     }
     if (this.stats.speed.y > -.2 && this.stats.speed.y < .2) {
-        this.stats.speed.y = .2
+        this.stats.speed.y = this.stats.speed.y < 0 ? -.2 : .2;
     }
 
 };
