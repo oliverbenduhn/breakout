@@ -164,17 +164,17 @@ BreakOut.MenuScreen.prototype.init = function() {
 BreakOut.MenuScreen.prototype.updateMenuSelection = function() {
     for (var i = 0; i < this.menuTexts.length; i++) {
         if (i === this.menuIndex) {
-            this.menuTexts[i].setStyle({
+            this.menuTexts[i].style = {
                 font: 'bold 50px Arial',
                 fill: 0xffff00,
                 align: 'center'
-            });
+            };
         } else {
-            this.menuTexts[i].setStyle({
+            this.menuTexts[i].style = {
                 font: 'bold 50px Arial',
                 fill: 0xaaaaaa,
                 align: 'center'
-            });
+            };
         }
     }
 };
@@ -242,7 +242,7 @@ BreakOut.MenuScreen.prototype.updateNameDisplay = function() {
     if (display.length < 15) {
         display += '_';
     }
-    this.nameText.setText(display);
+    this.nameText.text = display;
 };
 
 BreakOut.MenuScreen.prototype.bringToFront = function() {
@@ -265,7 +265,7 @@ BreakOut.MenuScreen.prototype.showStartScreen = function() {
     }
     this.updateMenuSelection();
     this.instructionText.visible = true;
-    this.instructionText.setText('Click or use UP/DOWN + ENTER');
+    this.instructionText.text = 'Click or use UP/DOWN + ENTER';
     
     this.scoreText.visible = false;
     this.nameLabel.visible = false;
@@ -305,7 +305,7 @@ BreakOut.MenuScreen.prototype.showHighscoresScreen = function() {
         for (var i = 0; i < 10; i++) {
             if (i < scores.length) {
                 var dateStr = scores[i].date ? ' (' + scores[i].date + ')' : '';
-                self.highscoreTexts[i].setText((i + 1) + '. ' + scores[i].name + ': ' + scores[i].score + dateStr);
+                self.highscoreTexts[i].text = (i + 1) + '. ' + scores[i].name + ': ' + scores[i].score + dateStr;
                 self.highscoreTexts[i].visible = true;
             } else {
                 self.highscoreTexts[i].visible = false;
@@ -324,8 +324,12 @@ BreakOut.MenuScreen.prototype.startGame = function() {
     BreakOut.firstLevelLoaded = false;
     BreakOut.clearObjects();
     gameStarted = true;
-    if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && !sounds['background'].playing()) {
-        sounds['background'].play();
+    try {
+        if (typeof sounds['background'] != 'undefined' && !sounds['background'].playing()) {
+            sounds['background'].play();
+        }
+    } catch(e) {
+        try { sounds['background'].play(); } catch(e2) {}
     }
     BreakOut.loadLevel();
 };
@@ -338,14 +342,14 @@ BreakOut.MenuScreen.prototype.showGameOver = function(score) {
     this.container.visible = true;
     this.bringToFront();
     
-    this.titleText.setText('GAME OVER');
+    this.titleText.text = 'GAME OVER';
     this.titleText.visible = true;
     for (var i = 0; i < this.menuTexts.length; i++) {
         this.menuTexts[i].visible = false;
     }
     this.instructionText.visible = false;
     
-    this.scoreText.setText('Score: ' + score);
+    this.scoreText.text = 'Score: ' + score;
     this.scoreText.visible = true;
     this.nameLabel.visible = true;
     this.nameText.visible = true;
@@ -371,7 +375,7 @@ BreakOut.MenuScreen.prototype.submitScore = function() {
 
 BreakOut.MenuScreen.prototype.showHighScoresAfterGame = function(highScores) {
     this.state = 'show';
-    this.titleText.setText('HIGHSCORES');
+    this.titleText.text = 'HIGHSCORES';
     this.titleText.visible = true;
     this.scoreText.visible = false;
     this.nameLabel.visible = false;
@@ -382,7 +386,7 @@ BreakOut.MenuScreen.prototype.showHighScoresAfterGame = function(highScores) {
     for (var i = 0; i < 10; i++) {
         if (i < highScores.length) {
             var dateStr = highScores[i].date ? ' (' + highScores[i].date + ')' : '';
-            this.highscoreTexts[i].setText((i + 1) + '. ' + highScores[i].name + ': ' + highScores[i].score + dateStr);
+            this.highscoreTexts[i].text = (i + 1) + '. ' + highScores[i].name + ': ' + highScores[i].score + dateStr;
             this.highscoreTexts[i].visible = true;
         } else {
             this.highscoreTexts[i].visible = false;

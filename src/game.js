@@ -103,7 +103,7 @@ function init() {
     BreakOut.settings.width = w;
     BreakOut.settings.height = h;
 
-    PIXI.scaleModes.DEFAULT = PIXI.scaleModes.NEAREST;
+    PIXI.SCALE_MODES.DEFAULT = PIXI.SCALE_MODES.NEAREST;
     renderer = new PIXI.lights.WebGLDeferredRenderer(w, h, {transparent: true});
 
     stage = new PIXI.Container();
@@ -159,8 +159,8 @@ function init() {
         if (e.key === 'Escape' && gameStarted && !menuScreen.visible) {
             gamePaused = !gamePaused;
             if (gamePaused) {
-                if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && sounds['background'].playing()) {
-                    sounds['background'].pause();
+                if (typeof sounds['background'] != 'undefined') {
+                    try { if (sounds['background'].playing()) { sounds['background'].pause(); } } catch(e) {}
                 }
                 if (!pauseText) {
                     pauseText = new PIXI.Text('PAUSED', {
@@ -177,8 +177,8 @@ function init() {
                 }
                 pauseText.visible = true;
             } else {
-                if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded') {
-                    sounds['background'].play();
+                if (typeof sounds['background'] != 'undefined') {
+                    try { sounds['background'].play(); } catch(e) {}
                 }
                 if (pauseText) {
                     pauseText.visible = false;
@@ -282,8 +282,8 @@ function onGameOver() {
     if (pauseText) {
         pauseText.visible = false;
     }
-    if (typeof sounds['background'] != 'undefined' && sounds['background'].state() === 'loaded' && sounds['background'].playing()) {
-        sounds['background'].stop();
+    if (typeof sounds['background'] != 'undefined') {
+        try { if (sounds['background'].playing()) { sounds['background'].stop(); } } catch(e) {}
     }
     var score = BreakOut.score.A;
     menuScreen.showGameOver(score);
