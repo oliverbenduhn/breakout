@@ -137,9 +137,6 @@ BreakOut.Ball.prototype.collision = function (target) {
             pos.x = (posTarget.x + halfWidthTarget) + halfWidth;
         }
         else {
-            // probably stuck inside due speed
-            // @todo fix me
-            console.log('fix me!');
             if (speed.y > 0) {
                 pos.y = (posTarget.y - halfHeightTarget) - halfHeight - this.stats.maxSpeed;
                 speed.y = Math.abs(speed.y);
