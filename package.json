@@ -4,7 +4,9 @@
   "description": "A multiplayer breakout version in HTML",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy": "npm run build && rsync -avz --delete build/ ansible@web:/var/www/projects/breakout/",
+    "build": "grunt"
   },
   "author": "Mathieu de Ruiter <couchfriends.com>",
   "license": "ISC",

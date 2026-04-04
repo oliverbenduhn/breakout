@@ -28,7 +28,7 @@ var BreakOut = {
      * Game width and height
      */
     settings: {
-        debug: (window.location.hash.indexOf('debug') >= 0),
+        singlePlayer: true,
         width: 1280,
         height: 720,
         assetDir: 'assets/',
@@ -52,7 +52,7 @@ var BreakOut = {
         'level003.json'
     ],
     update: function(time) {
-        if (this.players.length <= 0 && this.settings.debug == false) {
+        if (this.players.length <= 0 && this.settings.singlePlayer == false) {
             return false;
         }
         this.timer++;
@@ -230,21 +230,7 @@ var BreakOut = {
         //    ball.object.position.y = this.settings.height / 2;
         //    ball.add();
         //}
-        if (this.settings.debug == true) {
-            tmpPlayer = new BreakOut.Paddle();
-            tmpPlayer.init();
-            tmpPlayer.add();
-            tmpPlayer.object.position.x = BreakOut.settings.width / 2;
-            tmpPlayer.object.position.y = BreakOut.settings.height - 150;
-            tmpPlayer.team = 'A';
-            for (var i = 0; i < 2; i++) {
-                var ball = new BreakOut.Ball();
-                ball.init();
-                ball.object.position.x = Math.random() * 64;
-                ball.object.position.y = Math.random() * this.settings.height / 2;
-                ball.add();
-            }
-        }
+        // Paddles are created via game.js addPlayer() in single player mode
 
         for (var i = 0; i < 5; i++) {
             var explosion = new BreakOut.Explosion();
@@ -306,18 +292,16 @@ var BreakOut = {
         scoreTeamA.object.position.x = this.settings.width / 2;
         scoreTeamA.object.position.y = this.settings.height - 30;
 
-        var scoreTeamB = new BreakOut.TextScore();
-        scoreTeamB.text = 0;
-        scoreTeamB.team = 'B';
-        scoreTeamB.font = 'bold 26px Arial';
-        scoreTeamB.strokeThickness = 1;
-        scoreTeamB.init();
-        scoreTeamB.add();
-        scoreTeamB.object.position.x = this.settings.width / 2;
-        scoreTeamB.object.position.y = 20;
-
-        if (this.settings.debug == false) {
-            COUCHFRIENDS.connect();
+        if (this.settings.singlePlayer == false) {
+            var scoreTeamB = new BreakOut.TextScore();
+            scoreTeamB.text = 0;
+            scoreTeamB.team = 'B';
+            scoreTeamB.font = 'bold 26px Arial';
+            scoreTeamB.strokeThickness = 1;
+            scoreTeamB.init();
+            scoreTeamB.add();
+            scoreTeamB.object.position.x = this.settings.width / 2;
+            scoreTeamB.object.position.y = 20;
         }
 
         if (window.localStorage) {
@@ -367,6 +351,9 @@ var BreakOut = {
             var mapHeight = jsonData.height * tileHeight;
             var startX = (BreakOut.settings.width / 2) - (mapWidth / 2);
             var startY = (BreakOut.settings.height / 2) - (mapHeight / 2);
+            if (BreakOut.settings.singlePlayer == true) {
+                startY = 20;
+            }
 
             for (var i = 0; i < jsonData.tilesets.length; i++) {
                 for (var index in jsonData.tilesets[i].tiles) {
@@ -468,6 +455,11 @@ var BreakOut = {
             team = 'B';
             yPos = 150;
             yPosBall = 22;
+        }
+        if (this.settings.singlePlayer == true) {
+            team = 'A';
+            yPos = this.settings.height - 150;
+            yPosBall = -22;
         }
         var playerElement = new BreakOut.Paddle();
         var color = playerElement.color;

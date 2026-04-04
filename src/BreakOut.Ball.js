@@ -52,10 +52,10 @@ BreakOut.Ball = function (settings) {
             y: 0
         },
         speed: {
-            x: -3,
-            y: 3
+            x: 0,
+            y: 0
         },
-        maxSpeed: 3
+        maxSpeed: 2
     };
     this.collisionList = ['paddle', 'brick', 'ball'];
 
@@ -308,15 +308,10 @@ BreakOut.Ball.prototype.update = function (time) {
         pos.y += speed.y;
 
         if (pos.y > (settings.height - radius)) {
-            speed.y = -speed.y;
-            pos.y = (settings.height - radius);
-            var removeScore = Math.floor(BreakOut.score.A * .5);
-            if (removeScore > 50) {
-                removeScore = 50;
+            this.remove();
+            if (BreakOut.settings.singlePlayer == true) {
+                checkGameOver();
             }
-            //BreakOut.score.A -= removeScore;
-            BreakOut.addScore('A', -removeScore, {x: pos.x, y: pos.y});
-            vibrate('A', 250);
         }
         else if (pos.y < radius) {
             speed.y = Math.abs(speed.y);

@@ -45,6 +45,7 @@ module.exports = function(grunt) {
                     'src/BreakOut.TextScore.js',
                     'src/BreakOut.EffectPickup.js',
                     'src/BreakOut.EffectSparkles.js',
+                    'src/BreakOut.MenuScreen.js',
                     'src/game.js'
                 ],
                 dest: 'build/game.js'
@@ -66,11 +67,12 @@ module.exports = function(grunt) {
         },
         copy: {
             main: {
-                src: 'src/assets/*',
-                dest: 'build/assets/',
-                flatten: true,
-                expand: true,
-                filter: 'isFile'
+                files: [
+                    {src: 'src/index.html', dest: 'build/index.html'},
+                    {src: 'src/highscores.php', dest: 'build/highscores.php'},
+                    {src: 'src/highscores.json', dest: 'build/highscores.json'},
+                    {src: 'src/assets/*', dest: 'build/assets/', flatten: true, expand: true, filter: 'isFile'}
+                ]
             }
         }
     });

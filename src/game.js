@@ -23,9 +23,6 @@
  * SOFTWARE.
  *
  */
-if (typeof COUCHFRIENDS == 'undefined') {
-    console.warn('This game needs the COUCHFRIENDS API included to work.');
-}
 if (typeof BreakOut == 'undefined') {
     console.warn('This game needs the BreakOut object in order to work.');
 }
@@ -33,7 +30,9 @@ var renderer, stage, players = [], tmpPlayer = '', mousePos = {
     x: 0,
     y: 0
     }, light = {}, mouseHideTimeOut, sounds = {},
-    soundFiles = [];
+    soundFiles = [],
+    menuScreen = new BreakOut.MenuScreen(),
+    gameStarted = false;
 
 soundFiles.push(
     {
@@ -75,6 +74,11 @@ soundFiles.push(
 function hideCursor() {
     document.body.style.cursor = 'url(assets/empty-cursor.png), auto';
 }
+
+function showCursor() {
+    document.body.style.cursor = 'default';
+}
+
 window.onload = init;
 function init() {
 
@@ -104,18 +108,16 @@ function init() {
     document.getElementById('game').innerHTML = '';
     document.getElementById('game').appendChild(renderer.view);
 
-
-    if (BreakOut.settings.debug == true) {
-        var levels = [];
-        levels.push('leveldebug.json');
-        for (var i = 0; i < BreakOut.levels.length; i++) {
-            levels.push(BreakOut.levels[i]);
-        }
-        BreakOut.levels = levels;
-    }
+    menuScreen.init();
+    menuScreen.showStartScreen();
+    showCursor();
 
     BreakOut.init();
-    BreakOut.loadLevel();
+
+    if (BreakOut.settings.singlePlayer == true) {
+        var player = BreakOut.addPlayer('player-1');
+        tmpPlayer = player.element;
+    }
 
     document.body.addEventListener('mousemove', function (e) {
         document.body.style.cursor = 'default';
@@ -124,6 +126,7 @@ function init() {
         if (tmpPlayer == '') {
             return;
         }
+        if (menuScreen.visible) return;
         tmpPlayer.object.position.x = e.clientX;
         mousePos.x = e.clientX;
         mousePos.y = e.clientY;
@@ -132,6 +135,8 @@ function init() {
         document.body.style.cursor = 'default';
         clearTimeout(mouseHideTimeOut);
         mouseHideTimeOut = setTimeout(hideCursor, 2000);
+        if (menuScreen.visible) return;
+        mouseHideTimeOut = setTimeout(hideCursor, 2000);
         if (tmpPlayer != '') {
             tmpPlayer.shoot();
         }
@@ -139,99 +144,59 @@ function init() {
     requestAnimationFrame(update);
 }
 
-COUCHFRIENDS.on('connect', function () {
-    var jsonData = {
-        topic: 'game',
-        action: 'host',
-        data: {
-            sessionKey: 'breakout-1234'
-        }
-    };
-    COUCHFRIENDS.send(jsonData);
-});
-
-COUCHFRIENDS.on('player.join', function (data) {
-    var player = BreakOut.addPlayer(data.id);
-    console.log(player);
-    var jsonData = {
-        id: data.id,
-        topic: 'player',
-        action: 'identify',
-        type: 'player.identify',
-        data: {
-            id: data.id,
-            color: player.color
-        }
-    };
-    COUCHFRIENDS.send(jsonData);
-
-    var jsonData = {
-        id: data.id,
-        topic: 'interface',
-        action: 'buttonAdd',
-        data: {
-            playerId: data.id,
-            color: '#ff0000',
-            id: 'buttonShoot'
-        }
-    };
-    COUCHFRIENDS.send(jsonData);
-});
-
-COUCHFRIENDS.on('player.orientation', function (data) {
-    var players = BreakOut.players;
-    for (var i = 0; i < players.length; i++) {
-        if (players[i].id == data.player.id) {
-            var x = data.x * 20;
-            players[i].element.setSpeed(x);
-            return;
-        }
-    }
-
-});
-
-var shoot = function (data) {
-    var playerId = data.player.id;
-    var players = BreakOut.players;
-    for (var i = 0; i < players.length; i++) {
-        if (players[i].id == playerId) {
-            players[i].element.shoot();
-            return;
-        }
-    }
-
-};
-
-COUCHFRIENDS.on('button.click', shoot);
-COUCHFRIENDS.on('player.clickUp', shoot);
-COUCHFRIENDS.on('player.buttonUp', shoot);
-
 function vibrate(team, duration) {
-    duration = duration || 200;
-    for (var i = 0; i < BreakOut.players.length; i++) {
-        if (BreakOut.players[i].team != team) {
-            continue;
+    // Stub for single player - no vibration support
+}
+
+var HIGHSCORE_API = '/highscores.php';
+
+function getHighScores(callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', HIGHSCORE_API, true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            var scores = JSON.parse(xhr.responseText);
+            callback(scores);
+        } else if (xhr.readyState === 4) {
+            callback([]);
         }
-        var jsonData = {
-            topic: 'interface',
-            action: 'vibrate',
-            type: 'interface.vibrate',
-            data: {
-                playerId: BreakOut.players[i].id,
-                duration: duration
-            }
-        };
-        COUCHFRIENDS.send(jsonData);
+    };
+    xhr.send();
+}
+
+function saveHighScore(name, score, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', HIGHSCORE_API, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            var scores = JSON.parse(xhr.responseText);
+            callback(scores);
+        } else if (xhr.readyState === 4) {
+            callback([]);
+        }
+    };
+    xhr.send(JSON.stringify({name: name, score: score}));
+}
+
+function checkGameOver() {
+    var hasBalls = false;
+    for (var i = 0; i < BreakOut.objects.length; i++) {
+        if (BreakOut.objects[i].name == 'ball') {
+            hasBalls = true;
+            break;
+        }
+    }
+    if (!hasBalls) {
+        var score = BreakOut.score.A;
+        menuScreen.showGameOver(score);
     }
 }
 
-COUCHFRIENDS.on('player.left', function (data) {
-    BreakOut.removePlayer(data.player.id);
-});
-
 function update(time) {
     requestAnimationFrame(update);
-    //renderer.context.clearRect(0,0,BreakOut.settings.width,BreakOut.settings.height);
-    BreakOut.update(time);
+    if (gameStarted) {
+        BreakOut.update(time);
+    }
     renderer.render(stage);
 }

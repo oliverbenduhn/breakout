@@ -63,7 +63,7 @@ BreakOut.Brick = function (settings) {
      * @type {number}
      */
     this.dropChance = 5;
-    if (BreakOut.settings.debug == true) {
+    if (BreakOut.settings.singlePlayer == true) {
         this.dropChance = 100;
     }
 };
