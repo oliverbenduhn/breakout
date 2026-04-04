@@ -67,37 +67,40 @@ function copyDir(srcDir, destDir) {
         }
     });
 }
-
 console.log('Building Breakout...\n');
 
-// 1. Concatenate and uglify JS
-console.log('  [JS] Concatenating ' + srcFiles.length + ' files...');
-var concatenated = '';
-srcFiles.forEach(function(file) {
-    if (!fs.existsSync(file)) {
-        console.error('  ERROR: File not found: ' + file);
+async function build() {
+    // 1. Concatenate and uglify JS
+    console.log('  [JS] Concatenating ' + srcFiles.length + ' files...');
+    var concatenated = '';
+    srcFiles.forEach(function(file) {
+        if (!fs.existsSync(file)) {
+            console.error('  ERROR: File not found: ' + file);
+            process.exit(1);
+        }
+        concatenated += fs.readFileSync(file, 'utf8') + '\n';
+    });
+
+    console.log('  [JS] Minifying...');
+    var result = await Terser.minify(concatenated);
+    if (result.error) {
+        console.error('  Uglify error: ' + result.error);
         process.exit(1);
     }
-    concatenated += fs.readFileSync(file, 'utf8') + '\n';
-});
 
-console.log('  [JS] Minifying...');
-var result = Terser.minify(concatenated);
-if (result.error) {
-    console.error('  Uglify error: ' + result.error);
-    process.exit(1);
+    ensureDir('build');
+    ensureDir('build/assets');
+    fs.writeFileSync('build/game.js', '/**\n * @link www.couchfriends.com\n * @license MIT\n */\n' + result.code);
+    console.log('  [JS] Written to build/game.js');
+
+    // 2. Copy static files
+    console.log('\n  [COPY] Static files...');
+    copyFile('src/index.html', 'build/index.html');
+    copyFile('src/highscores.php', 'build/highscores.php');
+    copyFile('src/highscores.json', 'build/highscores.json');
+    copyDir('src/assets', 'build/assets');
+
+    console.log('\nBuild complete!');
 }
 
-ensureDir('build');
-ensureDir('build/assets');
-fs.writeFileSync('build/game.js', '/**\n * @link www.couchfriends.com\n * @license MIT\n */\n' + result.code);
-console.log('  [JS] Written to build/game.js');
-
-// 2. Copy static files
-console.log('\n  [COPY] Static files...');
-copyFile('src/index.html', 'build/index.html');
-copyFile('src/highscores.php', 'build/highscores.php');
-copyFile('src/highscores.json', 'build/highscores.json');
-copyDir('src/assets', 'build/assets');
-
-console.log('\nBuild complete!');
+build();
