@@ -92,9 +92,16 @@ BreakOut.Brick.prototype.damage = function (team, damage) {
     this.team = team;
     var newTexture = this.textures.indexOf(this.object.texture) - damage;
     if (typeof this.textures[newTexture] == 'undefined') {
+        BreakOut.combo++;
+        BreakOut.comboTimer = 60;
+        if (BreakOut.combo > BreakOut.comboMax) {
+            BreakOut.comboMax = BreakOut.combo;
+        }
+        BreakOut.bricksDestroyed++;
+        var comboBonus = BreakOut.combo > 1 ? BreakOut.combo * 5 : 0;
         BreakOut.addScore(
             team,
-            this.score,
+            this.score + comboBonus,
             {
                 x: this.object.position.x,
                 y: this.object.position.y
@@ -112,8 +119,44 @@ BreakOut.Brick.prototype.damage = function (team, damage) {
 BreakOut.Brick.prototype.remove = function () {
 
     if (this.bonuses.length > 0 && Math.random() * 100 < this.dropChance) {
-        var bonus = this.bonuses[Math.floor(Math.random() * this.bonuses.length)];
-        switch (bonus) {
+        var weights = [];
+        for (var b = 0; b < this.bonuses.length; b++) {
+            switch (this.bonuses[b]) {
+                case 'bonus-coin':
+                    weights.push({bonus: this.bonuses[b], weight: 40});
+                    break;
+                case 'bonus-freeze':
+                    weights.push({bonus: this.bonuses[b], weight: 5});
+                    break;
+                case 'bonus-sticky':
+                    weights.push({bonus: this.bonuses[b], weight: 20});
+                    break;
+                case 'bonus-fire':
+                    weights.push({bonus: this.bonuses[b], weight: 20});
+                    break;
+                case 'bonus-shoot':
+                    weights.push({bonus: this.bonuses[b], weight: 15});
+                    break;
+                default:
+                    weights.push({bonus: this.bonuses[b], weight: 10});
+            }
+        }
+        var totalWeight = 0;
+        for (var w = 0; w < weights.length; w++) {
+            totalWeight += weights[w].weight;
+        }
+        var rand = Math.random() * totalWeight;
+        var cumulative = 0;
+        var selected = weights[0].bonus;
+        for (var w = 0; w < weights.length; w++) {
+            cumulative += weights[w].weight;
+            if (rand < cumulative) {
+                selected = weights[w].bonus;
+                break;
+            }
+        }
+        var bonus;
+        switch (selected) {
             case 'bonus-coin':
                 bonus = new BreakOut.BonusCoin();
                 break;

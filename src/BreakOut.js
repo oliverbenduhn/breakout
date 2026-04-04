@@ -43,6 +43,10 @@ var BreakOut = {
      lives: 3,
      firstLevelLoaded: false,
      levelAnnounceTimer: 0,
+     combo: 0,
+     comboTimer: 0,
+     comboMax: 0,
+     bricksDestroyed: 0,
     players: [],
     timer: 0,
     objects: [],
@@ -98,6 +102,12 @@ var BreakOut = {
                     if (this.levelAnnounceTimer <= 0) {
                         this.levelAnnounceText.visible = false;
                     }
+                }
+            }
+            if (this.comboTimer > 0) {
+                this.comboTimer--;
+                if (this.comboTimer <= 0) {
+                    this.combo = 0;
                 }
             }
             if (this.launchHintText && this.players.length > 0) {
