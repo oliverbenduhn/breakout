@@ -122,7 +122,9 @@ BreakOut.Element.prototype = {
             stage.removeChild(this.object);
         }
         var indexOf = BreakOut.objects.indexOf(this);
-        BreakOut.objects.splice(indexOf, 1);
+        if (indexOf >= 0) {
+            BreakOut.objects.splice(indexOf, 1);
+        }
     },
 
     collision: function (target) {

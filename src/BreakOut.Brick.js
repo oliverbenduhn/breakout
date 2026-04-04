@@ -88,7 +88,7 @@ BreakOut.Brick.prototype.init = function (settings) {
 
 BreakOut.Brick.prototype.damage = function (team, damage) {
 
-    var damage = damage || 1;
+    damage = damage || 1;
     this.team = team;
     var newTexture = this.textures.indexOf(this.object.texture) - damage;
     if (typeof this.textures[newTexture] == 'undefined') {
@@ -177,7 +177,6 @@ BreakOut.Brick.prototype.remove = function () {
                 bonus = new BreakOut.BonusShoot();
                 break;
             default:
-                console.log(bonus);
                 bonus = new BreakOut.Bonus();
         }
         bonus.init();
