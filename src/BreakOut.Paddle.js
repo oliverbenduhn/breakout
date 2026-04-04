@@ -88,18 +88,14 @@ BreakOut.Paddle.prototype.shoot = function () {
             x: 0,
             y: 0
         };
-        var speedY = ball.stats.maxSpeed / 2;
-        var speedX = ball.stats.maxSpeed / 2;
-        if (this.team == 'A') {
-            speedY = -(ball.stats.maxSpeed / 2);
+        var angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI / 3;
+        var speedX = Math.cos(angle) * ball.stats.maxSpeed;
+        var speedY = Math.sin(angle) * ball.stats.maxSpeed;
+        if (speedY > -0.5) {
+            speedY = -0.5;
         }
-        var xPosRelative = this.object.position.x - ball.object.position.x;
-        var percent = 100 / (this.object.width / 2) * xPosRelative;
-        speedX = speedX / 100 * percent;
-        speedX *= -1;
         ball.stats.speed.x = speedX;
         ball.stats.speed.y = speedY;
-        ball.setToMaxSpeed();
     }
     this.attachedBalls = [];
 
