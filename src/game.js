@@ -295,7 +295,9 @@ function onGameOver() {
         try { if (sounds['background'].playing()) { sounds['background'].stop(); } } catch(e) {}
     }
     var score = BreakOut.score.A;
-    menuScreen.showGameOver(score);
+    setTimeout(function() {
+        menuScreen.showGameOver(score);
+    }, 800);
 }
 
 function update(time) {

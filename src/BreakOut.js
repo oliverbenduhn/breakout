@@ -609,6 +609,11 @@ var BreakOut = {
     loseLife: function() {
         this.lives--;
         if (this.lives <= 0) {
+            this.clearObjects();
+            if (this.players.length > 0) {
+                this.players[0].element.ball = '';
+                this.players[0].element.attachedBalls = [];
+            }
             if (typeof onGameOver != 'undefined') {
                 onGameOver();
             }
