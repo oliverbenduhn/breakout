@@ -123,6 +123,8 @@ function init() {
         targetPaddleX = tmpPlayer.object.position.x;
     }
 
+    menuScreen.bringToFront();
+
     document.body.addEventListener('mousemove', function (e) {
         document.body.style.cursor = 'default';
         clearTimeout(mouseHideTimeOut);
@@ -187,7 +189,7 @@ function init() {
                 }
             }
         }
-        if (e.key === 'f' || e.key === 'F') {
+        if ((e.key === 'f' || e.key === 'F') && menuScreen.state !== 'input') {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(function() {});
             } else {

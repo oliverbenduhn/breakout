@@ -224,7 +224,7 @@ BreakOut.MenuScreen.prototype.onClick = function(e) {
         this.submitScore();
     } else if (this.state === 'show') {
         if (this.score > 0) {
-            this.showGameOver(this.score);
+            this.startGame();
         } else {
             this.showStartScreen();
         }
@@ -307,7 +307,7 @@ BreakOut.MenuScreen.prototype.onKeyDown = function(e) {
     } else if (this.state === 'show') {
         if (e.key === 'Enter') {
             if (this.score > 0) {
-                this.showGameOver(this.score);
+                this.startGame();
             } else {
                 this.showStartScreen();
             }
